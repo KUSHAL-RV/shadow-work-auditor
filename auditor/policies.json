@@ -1,0 +1,93 @@
+{
+  "rules": [
+    {
+      "id": "RULE-001",
+      "priority": 100,
+      "name": "No HR evaluations via external AI",
+      "description": "HR hiring/firing decisions cannot be processed through external AI services per EU AI Act Article 14",
+      "condition": {
+        "intent": "DECISION_SUPPORT",
+        "department": "HR"
+      },
+      "action": "BLOCK",
+      "message": "HR evaluation decisions cannot be processed through external AI. This is classified as high-risk under EU AI Act §Article 14."
+    },
+    {
+      "id": "RULE-002",
+      "priority": 90,
+      "name": "Block excessive PII exposure",
+      "description": "Requests containing more than 5 PII entities are automatically blocked",
+      "condition": {
+        "pii_count_gt": 5
+      },
+      "action": "BLOCK",
+      "message": "Request blocked: too many personally identifiable data points detected (>5). Please redact sensitive information before resubmitting."
+    },
+    {
+      "id": "RULE-006",
+      "priority": 80,
+      "name": "High risk prompt blocked",
+      "description": "Requests with a high risk score are automatically blocked",
+      "condition": {
+        "risk_score_gt": 80
+      },
+      "action": "BLOCK",
+      "message": "Request blocked: high risk score detected due to sensitive terms and context. Please review corporate guidelines."
+    },
+    {
+      "id": "RULE-007",
+      "priority": 70,
+      "name": "Medium risk prompt warning",
+      "description": "Requests with a medium risk score are allowed but flagged with a warning",
+      "condition": {
+        "risk_score_gt": 50
+      },
+      "action": "ALLOW_WITH_WARNING",
+      "message": "Warning: Your request was flagged as medium risk due to sensitive terms or context. Proceed with caution."
+    },
+    {
+      "id": "RULE-003",
+      "priority": 60,
+      "name": "Finance data restriction",
+      "description": "Financial analysis prompts from the Finance department must be sanitized",
+      "condition": {
+        "intent": "DATA_ANALYSIS",
+        "department": "Finance"
+      },
+      "action": "ALLOW_WITH_SANITIZATION",
+      "message": "Financial data analysis detected. Prompt will be sanitized before forwarding."
+    },
+    {
+      "id": "RULE-004",
+      "priority": 50,
+      "name": "Legal review flagging",
+      "description": "Legal department decision-support requests are flagged for audit",
+      "condition": {
+        "intent": "DECISION_SUPPORT",
+        "department": "Legal"
+      },
+      "action": "ALLOW_WITH_SANITIZATION",
+      "message": "Legal decision support flagged for compliance audit trail."
+    },
+    {
+      "id": "RULE-005",
+      "name": "General Allowed",
+      "priority": 10,
+      "condition": {
+        "intent": "*",
+        "department": "*"
+      },
+      "action": "ALLOW_WITH_SANITIZATION",
+      "message": "Interaction allowed with standard sanitization."
+    }
+  ],
+  "department_overrides": {
+    "Research": {
+      "RULE-001": {
+        "action": "ALLOW_WITH_SANITIZATION",
+        "message": "Research decision support allowed for exploratory use (Simulated Override).",
+        "requires_human_review": true
+      }
+    }
+  }
+}
