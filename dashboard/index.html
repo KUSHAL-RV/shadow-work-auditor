@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Shadow-Work Auditor — Enterprise AI compliance dashboard for monitoring shadow AI usage, PII detection, and policy enforcement." />
+  <title>Shadow-Work Auditor — Dashboard</title>
+  <link rel="stylesheet" href="/dashboard/styles.css" />
+</head>
+<body>
+  <div class="app-layout">
+
+    <!-- ════════ Sidebar ════════ -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <h1>🛡️ Shadow-Work</h1>
+        <span>Compliance Auditor</span>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-item active" data-view="overview">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">Overview</span>
+        </div>
+        <div class="nav-item" data-view="logs">
+          <span class="nav-icon">📋</span>
+          <span class="nav-label">Audit Logs</span>
+        </div>
+        <div class="nav-item" data-view="policies">
+          <span class="nav-icon">🛡️</span>
+          <span class="nav-label">Policies</span>
+        </div>
+        <div class="nav-item" data-view="simulator">
+          <span class="nav-icon">🧪</span>
+          <span class="nav-label">Simulator</span>
+        </div>
+        <div class="nav-item" data-view="profiles">
+          <span class="nav-icon">📈</span>
+          <span class="nav-label">Risk Profiles</span>
+        </div>
+        <div class="nav-item" data-view="employees">
+          <span class="nav-icon">👥</span>
+          <span class="nav-label">Employees</span>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="version-info">v1.0.0 · EU AI Act</div>
+      </div>
+    </aside>
+
+    <!-- ════════ Main Content ════════ -->
+    <main class="main-content">
+
+      <!-- Page Header -->
+      <div class="page-header">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <div>
+            <h2 id="page-title">Dashboard Overview</h2>
+            <p id="page-subtitle">Real-time compliance monitoring and shadow AI analytics</p>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <div id="chain-integrity" class="chain-status valid">
+              <span class="chain-dot"></span> Verifying…
+            </div>
+            <button class="btn btn-accent" onclick="refreshData()">
+              🔄 Refresh
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ Overview View ═══ -->
+      <div id="view-overview" class="view active">
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="label">Total Requests</div>
+            <div class="value accent" id="stat-total">—</div>
+            <div class="icon">📡</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Sanitized</div>
+            <div class="value warning" id="stat-sanitized">—</div>
+            <div class="icon">🧹</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Blocked</div>
+            <div class="value danger" id="stat-blocked">—</div>
+            <div class="icon">🚫</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Clean Pass</div>
+            <div class="value success" id="stat-allowed">—</div>
+            <div class="icon">✅</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">PII Detected</div>
+            <div class="value info" id="stat-pii">—</div>
+            <div class="icon">🔍</div>
+          </div>
+          <div class="stat-card">
+            <div class="label">Chain Length</div>
+            <div class="value accent" id="stat-chain">—</div>
+            <div class="icon">🔗</div>
+          </div>
+        </div>
+
+        <!-- Recent Activity Table -->
+        <div class="card">
+          <div class="card-header">
+            <h3>🕐 Recent Activity</h3>
+            <span style="font-size:0.75rem;color:var(--text-muted)">Auto-refreshes every 5s</span>
+          </div>
+          <div class="card-body" style="padding:0;overflow-x:auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Employee</th>
+                  <th>Intent</th>
+                  <th>Decision</th>
+                  <th>Risk</th>
+                  <th>PII</th>
+                  <th>Prompt Preview</th>
+                  <th>Hash</th>
+                </tr>
+              </thead>
+              <tbody id="recent-logs-body">
+                <tr><td colspan="8">
+                  <div class="empty-state">
+                    <div class="icon">📭</div>
+                    <h4>No audit logs yet</h4>
+                    <p>Send a request through the proxy to see activity here.</p>
+                  </div>
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ Audit Logs View ═══ -->
+      <div id="view-logs" class="view">
+        <div class="card">
+          <div class="card-header">
+            <h3>📋 Full Audit Trail</h3>
+            <button class="btn" onclick="loadAllLogs()">🔄 Reload</button>
+          </div>
+          <div class="card-body" style="padding:0;overflow-x:auto">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time</th>
+                  <th>Employee</th>
+                  <th>Intent</th>
+                  <th>Decision</th>
+                  <th>Risk</th>
+                  <th>PII</th>
+                  <th>Prompt Preview</th>
+                  <th>Hash</th>
+                </tr>
+              </thead>
+              <tbody id="all-logs-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ Policies View ═══ -->
+      <div id="view-policies" class="view">
+        <div class="card">
+          <div class="card-header">
+            <h3>🛡️ Corporate Compliance Rules</h3>
+            <button class="btn" onclick="loadPolicies()">🔄 Reload</button>
+          </div>
+          <div class="card-body" id="policies-list"></div>
+        </div>
+      </div>
+
+      <!-- ═══ Simulator View ═══ -->
+      <div id="view-simulator" class="view">
+        <div class="card">
+          <div class="card-header">
+            <h3>🧪 Policy Simulation</h3>
+            <span style="font-size:0.75rem;color:var(--text-muted)">Test draft policies against sample prompts without affecting live state</span>
+          </div>
+          <div class="card-body">
+            <div class="sim-form">
+              <div class="form-group">
+                <label for="sim-prompt">Sample Prompt</label>
+                <textarea id="sim-prompt" rows="3" placeholder="Enter a sample prompt to test against policies…">Should we hire candidate Jane Doe? Evaluate her qualifications and recommend a decision.</textarea>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="sim-department">Department</label>
+                  <select id="sim-department">
+                    <option>HR</option>
+                    <option selected>Engineering</option>
+                    <option>Finance</option>
+                    <option>Legal</option>
+                    <option>IT</option>
+                  </select>
+                </div>
+                <div class="form-group" style="flex:1">
+                  <label>&nbsp;</label>
+                  <button class="btn btn-accent btn-lg" onclick="runSimulation()" id="sim-btn">
+                    ▶ Run Simulation
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div id="sim-results" class="sim-results" style="display:none"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ Risk Profiles View ═══ -->
+      <div id="view-profiles" class="view">
+        <div class="card">
+          <div class="card-header">
+            <h3>📈 Employee Risk Profiles</h3>
+            <span style="font-size:0.75rem;color:var(--text-muted)">Rolling 30-day behavioral analysis</span>
+          </div>
+          <div class="card-body" id="profiles-list">
+            <div class="empty-state"><div class="icon">⏳</div><h4>Loading…</h4></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ Employees View ═══ -->
+      <div id="view-employees" class="view">
+        <div class="card">
+          <div class="card-header">
+            <h3>👥 Registered Employees</h3>
+            <button class="btn" onclick="loadEmployees()">🔄 Reload</button>
+          </div>
+          <div class="card-body" style="padding:0" id="employees-list"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="/dashboard/app.js"></script>
+</body>
+</html>
