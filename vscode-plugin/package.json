@@ -1,0 +1,57 @@
+{
+  "name": "shadow-work-chat",
+  "displayName": "Shadow-Work Auditor",
+  "description": "Compliance-aware AI chat assistant with real-time risk scoring and audit logging.",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Machine Learning",
+    "Other"
+  ],
+  "activationEvents": [],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "shadowWork.startChat",
+        "title": "Shadow-Work: Start Chat",
+        "category": "Shadow-Work"
+      }
+    ],
+    "configuration": {
+      "title": "Shadow-Work Auditor",
+      "properties": {
+        "shadowWork.apiKey": {
+          "type": "string",
+          "default": "swk-eng-alice-001",
+          "description": "Your Shadow-Work Employee API Key"
+        },
+        "shadowWork.gatewayUrl": {
+          "type": "string",
+          "default": "http://localhost:8000/v1/chat/completions",
+          "description": "URL of the Shadow-Work Gateway Chat completions endpoint"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run package",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "package": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node",
+    "build:webview": "cd webview-ui && npm run build",
+    "build:all": "npm run build:webview && npm run package"
+  },
+  "dependencies": {
+    "node-fetch": "^2.6.9"
+  },
+  "devDependencies": {
+    "@types/node": "^16.x",
+    "@types/vscode": "^1.80.0",
+    "@types/node-fetch": "^2.6.3",
+    "typescript": "^5.0.0",
+    "esbuild": "^0.18.0"
+  }
+}
