@@ -1,0 +1,8 @@
+services:
+  gateway:
+    environment:
+      - SEED_DEMO_KEYS=false
+    volumes: !reset []
+
+  mock_provider:
+    volumes: !reset []

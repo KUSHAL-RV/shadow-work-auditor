@@ -1,0 +1,38 @@
+services:
+  gateway:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - USE_MOCK_PROVIDER=true
+      - MOCK_PROVIDER_URL=http://mock_provider:8001
+      - DATABASE_URL=sqlite:///./shadow_work.db
+      - SEED_DEMO_KEYS=${SEED_DEMO_KEYS:-true}
+      - REQUIRE_CONSENT=${REQUIRE_CONSENT:-true}
+      - SCAN_RESPONSES=${SCAN_RESPONSES:-true}
+      - RESPONSE_PII_ACTION=${RESPONSE_PII_ACTION:-redact}
+      - AUDIT_EXPORT_KEY_PATH=${AUDIT_EXPORT_KEY_PATH:-./audit_export.pem}
+      - ALERT_WEBHOOK_URL=http://webhook_receiver:8080/webhook
+      - ALERT_WEBHOOK_SECRET=${ALERT_WEBHOOK_SECRET:-dev-secret-key}
+    volumes:
+      - .:/app
+    depends_on:
+      - mock_provider
+
+  mock_provider:
+    build: .
+    command: ["python", "-m", "mock_provider.server"]
+    ports:
+      - "8001:8001"
+    volumes:
+      - .:/app
+
+  webhook_receiver:
+    build: .
+    command: ["python", "webhook_receiver.py"]
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/app
+    profiles:
+      - dev

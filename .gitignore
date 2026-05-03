@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+*.db
+*.log
+
+# VS Code
+.vscode/
+dist/
+out/
+node_modules/
+*.vsix
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project Specific
+audit_export.pem
+audit_export.pub
+shadow_work.db
