@@ -60,7 +60,7 @@ export class GatewayClient {
           const errData = await response.json() as any;
           onMessage({
             type: 'BLOCK',
-            violationMessage: errData.message || 'Blocked by Policy Engine',
+            violationMessage: errData.error?.message || errData.message || 'Blocked by Policy Engine',
           });
           return;
         }

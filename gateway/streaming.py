@@ -27,12 +27,13 @@ async def stream_and_desanitize(
     body: dict,
     mapping: Dict[str, str],
     scan_response: bool = False,
+    response_collector: list[str] | None = None,
 ) -> AsyncGenerator[str, None]:
     """
     Forward a streaming request to the LLM provider and yield
-    de-sanitized SSE chunks.  Returns the full collected response
-    text via the `.full_response` attribute on the generator
-    (accessed after iteration).
+    de-sanitized SSE chunks.  The caller passes a mutable list
+    via *response_collector*; the full response text is appended
+    to it after streaming completes.
     """
     full_response_parts: list[str] = []
 
@@ -81,12 +82,9 @@ async def stream_and_desanitize(
                 else:
                     yield f"{line}\n"
 
-    # Attach full response as attribute for the caller to read
-    stream_and_desanitize.last_full_response = "".join(full_response_parts)
-
-
-# Module-level attribute to store last full response
-stream_and_desanitize.last_full_response = ""  # type: ignore[attr-defined]
+    # Store the full response in the caller-provided collector (thread-safe per-request)
+    if response_collector is not None:
+        response_collector.append("".join(full_response_parts))
 
 
 def _desanitize_chunk(text: str, mapping: Dict[str, str]) -> str:

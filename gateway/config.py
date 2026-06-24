@@ -56,6 +56,7 @@ class Settings(BaseSettings):
     KEY_ROTATION_GRACE_HOURS: int = 1
     AUDIT_EXPORT_KEY_PATH: str = ""     # Empty = 501; missing file = auto-generate
     AUDIT_RETENTION_DAYS: int = 0       # 0 = never purge
+    SEED_DEMO_KEYS: bool = True         # Use predictable demo keys; set false in prod
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}
 

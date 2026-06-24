@@ -7,16 +7,22 @@ and exposes REST APIs for the compliance dashboard.
 
 from __future__ import annotations
 
+import asyncio
+import csv
+import io
 import json
 import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional, Dict, Any, List
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, Query, Depends, HTTPException, Body, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+import structlog
+from prometheus_client import REGISTRY
+from prometheus_fastapi_instrumentator import Instrumentator
 
 from gateway.config import settings
 from gateway.proxy import router as proxy_router
@@ -29,12 +35,6 @@ from sanitizer.engine import sanitize
 from auditor.risk_engine import calculate_risk_score
 from gateway.auth import get_current_employee
 from vault.retention import enforce_retention
-from fastapi import FastAPI, Query, Depends, HTTPException, Body, Response
-import asyncio
-import io
-import csv
-import structlog
-from prometheus_fastapi_instrumentator import Instrumentator
 
 # ── Structured Logging ──
 structlog.configure(
@@ -82,7 +82,7 @@ async def lifespan(app: FastAPI):
             try:
                 enforce_retention()
             except Exception as e:
-                log.error("Retention sweep failed: %s", e)
+                log.error("Retention sweep failed", error=str(e))
             await asyncio.sleep(3600) # Every hour
             
     asyncio.create_task(retention_loop())
@@ -108,15 +108,15 @@ async def lifespan(app: FastAPI):
                 encoding=serialization.Encoding.OpenSSH,
                 format=serialization.PublicFormat.OpenSSH
             )
-            log.warning("AUDIT EXPORT PUBLIC KEY — share with auditors: %s", public_bytes.decode())
+            log.warning("AUDIT EXPORT PUBLIC KEY — share with auditors", public_key=public_bytes.decode())
         else:
-            log.info("Loaded audit export key from %s", key_path)
+            log.info("Loaded audit export key", path=str(key_path))
 
-    log.info("Database initialized  │ %s", settings.DATABASE_URL)
-    log.info("Mock provider         │ %s", "ENABLED" if settings.USE_MOCK_PROVIDER else "DISABLED")
-    log.info("Ollama                │ %s", "ENABLED" if settings.OLLAMA_ENABLED else "DISABLED")
-    log.info("Gateway listening on  │ http://%s:%d", settings.HOST, settings.PORT)
-    log.info("Dashboard at          │ http://%s:%d/dashboard", settings.HOST, settings.PORT)
+    log.info("Database initialized", url=settings.DATABASE_URL)
+    log.info("Mock provider", status="ENABLED" if settings.USE_MOCK_PROVIDER else "DISABLED")
+    log.info("Ollama", status="ENABLED" if settings.OLLAMA_ENABLED else "DISABLED")
+    log.info("Gateway listening", host=settings.HOST, port=settings.PORT)
+    log.info("Dashboard available", url=f"http://{settings.HOST}:{settings.PORT}/dashboard")
     log.info("═" * 50)
     yield
     log.info("Shadow-Work Auditor shutting down.")
@@ -140,7 +140,6 @@ app.add_middleware(
 app.include_router(proxy_router)
 
 # Instrument Prometheus metrics
-from prometheus_client import REGISTRY
 Instrumentator(registry=REGISTRY).instrument(app).expose(app)
 
 
@@ -273,7 +272,21 @@ async def dashboard_search(
             ])
         return Response(content=output.getvalue(), media_type="text/csv", headers={"Content-Disposition": "attachment; filename=audit_export.csv"})
     
-    return logs
+    return [
+        {
+            "request_id": l.request_id,
+            "timestamp": l.timestamp.isoformat(),
+            "employee_name": l.employee_name,
+            "department": l.department,
+            "intent_category": l.intent_category,
+            "policy_decision": l.policy_decision,
+            "risk_score": getattr(l, "risk_score", 0.0),
+            "risk_level": getattr(l, "risk_level", "LOW"),
+            "pii_count": l.pii_count,
+            "sanitized_prompt": l.sanitized_prompt[:200],
+        }
+        for l in logs
+    ]
 
 
 @app.get("/api/self-service/explanation/{request_id}")

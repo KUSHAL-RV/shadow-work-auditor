@@ -10,7 +10,6 @@ import logging
 from typing import Any, Dict
 
 import httpx
-from pydantic.json import pydantic_encoder
 
 log = logging.getLogger("alerts.webhook")
 

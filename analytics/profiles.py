@@ -11,7 +11,7 @@ import asyncio
 import logging
 from collections import Counter
 from datetime import datetime, timezone, timedelta
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 
 from sqlmodel import select, col
 from vault.database import get_session, AuditLog, Employee

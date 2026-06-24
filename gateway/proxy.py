@@ -213,17 +213,20 @@ async def chat_completions(
         if settings.SCAN_RESPONSES and settings.RESPONSE_PII_ACTION == "block":
             log.warning("RESPONSE_PII_ACTION=block ineffective for streaming — falling back to redact")
 
+        response_collector: list[str] = []
+
         async def _stream_wrapper():
             async for chunk in stream_and_desanitize(
                 url=url, 
                 headers=headers, 
                 body=fwd_body, 
                 mapping=result.mapping,
-                scan_response=settings.SCAN_RESPONSES
+                scan_response=settings.SCAN_RESPONSES,
+                response_collector=response_collector,
             ):
                 yield chunk
-            # After stream completes, log the response
-            full_resp = stream_and_desanitize.last_full_response
+            # After stream completes, log the response from the per-request collector
+            full_resp = response_collector[0] if response_collector else ""
             vault_logger.update_response(request_id, full_resp)
             extract_attribution(request_id, full_resp)
 

@@ -188,10 +188,11 @@ def _seed_defaults():
     In production set SEED_DEMO_KEYS=false — keys will be generated with
     ``secrets.token_hex`` and printed to the startup log **once**.
     """
-    import os, secrets, logging
+    import secrets, logging
     log = logging.getLogger("seed")
 
-    use_demo = os.getenv("SEED_DEMO_KEYS", "true").lower() in ("true", "1", "yes")
+    from gateway.config import settings as app_settings
+    use_demo = app_settings.SEED_DEMO_KEYS
 
     with Session(_engine) as s:
         if s.exec(select(Employee)).first():

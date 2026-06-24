@@ -40,9 +40,11 @@ async def get_current_employee(
                 grace_limit = (employee.key_rotated_at or datetime.min.replace(tzinfo=timezone.utc)) + timedelta(hours=settings.KEY_ROTATION_GRACE_HOURS)
                 if datetime.now(timezone.utc) > grace_limit:
                     raise HTTPException(status_code=401, detail="Previous API key has expired (grace period ended).")
-                # log.debug("Accepted rotated key for %s within grace period", employee.name)
 
-    if not employee or not employee.is_active:
-        raise HTTPException(status_code=401, detail="Invalid or deactivated API key.")
+        if not employee or not employee.is_active:
+            raise HTTPException(status_code=401, detail="Invalid or deactivated API key.")
+
+        # Detach from session so the object can be used safely after session closes
+        session.expunge(employee)
 
     return employee

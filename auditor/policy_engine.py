@@ -228,4 +228,4 @@ def _persist():
     """Write current rules back to policies.json."""
     path = Path(__file__).parent / "policies.json"
     with open(path, "w", encoding="utf-8") as f:
-        json.dump({"rules": _rules}, f, indent=2)
+        json.dump({"rules": _rules, "department_overrides": _overrides}, f, indent=2)
