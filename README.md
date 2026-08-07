@@ -1,6 +1,6 @@
 # Shadow-Work Auditor
 
-An enterprise-grade AI compliance middleware for the EU AI Act. Intercept, sanitize, audit, and analyze all employee-AI interactions to prevent data leakage and ensure regulatory transparency.
+An AI compliance middleware for the EU AI Act. Intercept, sanitize, audit, and analyze all employee-AI interactions to prevent data leakage and ensure regulatory transparency.
 
 ## 📊 Admin Dashboard Preview
 
